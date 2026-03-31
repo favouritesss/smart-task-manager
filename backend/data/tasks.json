@@ -1,0 +1,37 @@
+[
+  {
+    "id": "1",
+    "title": "Welcome to SmartTask",
+    "description": "This is your first task. Explore the manager and start being productive!",
+    "status": "completed",
+    "created_date": "2026-03-31T10:00:00Z"
+  },
+  {
+    "id": "2",
+    "title": "Setup Node.js Backend",
+    "description": "Configure the Express server and implement the task routes.",
+    "status": "completed",
+    "created_date": "2026-03-31T10:30:00Z"
+  },
+  {
+    "id": "3",
+    "title": "Design Premium UI",
+    "description": "Apply modern HSL color palettes and glassmorphism for a sleek look.",
+    "status": "pending",
+    "created_date": "2026-03-31T11:00:00Z"
+  },
+  {
+    "id": "4",
+    "title": "Integrate API Endpoints",
+    "description": "Connect the frontend JavaScript logic to the backend JSON-based data store.",
+    "status": "pending",
+    "created_date": "2026-03-31T12:00:00Z"
+  },
+  {
+    "id": "5",
+    "title": "Verify Deployment",
+    "description": "Test all application features ensuring full responsiveness across devices.",
+    "status": "pending",
+    "created_date": "2026-03-31T13:00:00Z"
+  }
+]

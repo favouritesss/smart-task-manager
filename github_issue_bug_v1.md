@@ -1,0 +1,1 @@
+yo i found a bug. delete button dont work like it should. when i click delete it says its gone but i still see it on my screen. i have to refresh the whole page like f5 to make it actually disappear. fix this plz. using chrome on windows. also the code looks a bit weird in the backend when deleting stuff, why u use a for loop like that? anyway, the ui sync is the big problem.
