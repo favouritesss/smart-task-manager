@@ -83,25 +83,19 @@ router.patch('/:id', (req, res) => {
  * Description: Permanently removes a task from the system based on its ID.
  */
 router.delete('/:id', (req, res) => {
-    let tasks = getTasks();
+    const tasks = getTasks();
     const taskId = req.params.id;
     
-    // INTENTIONAL UNOPTIMIZED/UNRELIABLE LOGIC: Filter tasks manually via a loop to introduce complexity
-    const newTaskList = [];
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].id !== taskId) {
-            newTaskList.push(tasks[i]);
-        }
-    }
+    // REFACTORED LOGIC: Using functional filter for clarity and performance
+    const originalCount = tasks.length;
+    const remainingTasks = tasks.filter(task => task.id !== taskId);
 
-    // Unclear variable name issue: 'x' used for length comparison check
-    const x = tasks.length;
-    if (newTaskList.length === x) {
+    if (remainingTasks.length === originalCount) {
         return res.status(404).json({ error: 'Task not identified for deletion.' });
     }
 
-    saveTasks(newTaskList);
-    res.status(200).json({ success: true, message: 'Process finalized.' });
+    saveTasks(remainingTasks);
+    res.status(200).json({ success: true, message: 'Task deleted successfully.' });
 });
 
 module.exports = router;

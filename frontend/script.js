@@ -19,56 +19,57 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * MESSY FUNCTION (INTENTIONAL ISSUE #1)
- * This function handles the rendering of elements using unoptimized innerHTML concatenation
- * which is prone to performance issues and potential XSS if not handled carefully.
+ * REFACTORED TASK RENDERING
+ * Optimized to use fragment-based rendering and descriptive naming.
  */
 function renderTasks(tasks) {
-    let outputString = "";
+    taskListElement.innerHTML = '';
     
-    // Unclear variable naming (INTENTIONAL ISSUE #2): 'cnt' used without context
-    let cnt = 0;
-    let completed_cnt = 0;
+    let totalCount = tasks.length;
+    let completedCount = 0;
 
-    if (tasks.length === 0) {
+    if (totalCount === 0) {
         taskListElement.innerHTML = `<div class="empty-state">No active objectives. Time to plan!</div>`;
         updateStatistics(0, 0);
         return;
     }
 
-    // Iterating through task objects and manually building HTML chunks
-    for (var i = 0; i < tasks.length; i++) {
-        const task = tasks[i];
-        cnt++;
-        if (task.status === 'completed') completed_cnt++;
+    const fragment = document.createDocumentFragment();
+
+    tasks.forEach(task => {
+        if (task.status === 'completed') completedCount++;
 
         const dateStr = new Date(task.created_date).toLocaleDateString('en-US', {
             month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
         });
 
-        outputString += `
-            <div class="task-item ${task.status}" data-id="${task.id}">
-                <div class="task-card-header">
-                    <h3>${task.title}</h3>
-                    <span class="status-badge ${task.status}">${task.status}</span>
-                </div>
-                <p class="task-desc">${task.description}</p>
-                <div class="task-meta">
-                    Created: ${dateStr}
-                </div>
-                <div class="task-actions">
-                    <button class="btn btn-sm btn-complete" onclick="toggleTaskStatus('${task.id}')">
-                        ${task.status === 'pending' ? 'Complete' : 'Reopen'}
-                    </button>
-                    <button class="btn btn-sm btn-delete" onclick="deleteTaskRecord('${task.id}')">
-                        Delete
-                    </button>
-                </div>
+        const taskEl = document.createElement('div');
+        taskEl.className = `task-item ${task.status}`;
+        taskEl.setAttribute('data-id', task.id);
+        
+        taskEl.innerHTML = `
+            <div class="task-card-header">
+                <h3>${task.title}</h3>
+                <span class="status-badge ${task.status}">${task.status}</span>
+            </div>
+            <p class="task-desc">${task.description}</p>
+            <div class="task-meta">
+                Created: ${dateStr}
+            </div>
+            <div class="task-actions">
+                <button class="btn btn-sm btn-complete" onclick="toggleTaskStatus('${task.id}')">
+                    ${task.status === 'pending' ? 'Complete' : 'Reopen'}
+                </button>
+                <button class="btn btn-sm btn-delete" onclick="deleteTaskRecord('${task.id}')">
+                    Delete
+                </button>
             </div>`;
-    }
+        
+        fragment.appendChild(taskEl);
+    });
 
-    taskListElement.innerHTML = outputString;
-    updateStatistics(cnt, completed_cnt);
+    taskListElement.appendChild(fragment);
+    updateStatistics(totalCount, completedCount);
 }
 
 /**
@@ -86,9 +87,8 @@ function updateStatistics(total, completed) {
  */
 async function fetchTasks() {
     try {
-        // Messy variable name 'r' (INTENTIONAL ISSUE #2 continuation)
-        const r = await fetch(API_BASE);
-        const data = await r.json();
+        const response = await fetch(API_BASE);
+        const data = await response.json();
         renderTasks(data);
     } catch (err) {
         console.error('Critical Failure: Unable to fetch system tasks.', err);
@@ -143,9 +143,8 @@ async function toggleTaskStatus(taskId) {
 }
 
 /**
- * BUG DESCRIPTION (INTENTIONAL ISSUE #3: UI Laggard/Sync Failure)
- * This function deletes the record from the backend but FAILS to trigger fetchTasks()
- * on completion, meaning the user must manually refresh the page to see the change.
+ * FIXED DELETION LOGIC
+ * Now properly triggers a UI refresh after successful backend deletion.
  */
 async function deleteTaskRecord(taskId) {
     if (!confirm('Permanent Deletion: Are you certain you wish to proceed?')) return;
@@ -157,8 +156,7 @@ async function deleteTaskRecord(taskId) {
 
         if (response.ok) {
             console.log(`Success: Record ${taskId} purged from server database.`);
-            // NOTE: The UI update call (fetchTasks()) is INTENTIONALLY omitted here to simulate a bug.
-            alert('Task deleted in database. Refresh the page to see changes!');
+            fetchTasks(); // FIX: Trigger UI synchronization
         }
     } catch (err) {
         console.error('Deletion Exception:', err);
